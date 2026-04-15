@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Contactos - Odoo{% endblock %}
+
+{% block navbar_items %}
+<a href="{{ url_for('contacts.dashboard') }}" class="navbar-link active">
+    <i class="fa-solid fa-address-book"></i> Contactos
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="control-left">
+            <a href="{{ url_for('contacts.create') }}" class="btn btn-primary" id="btn-create-contact">
+                <i class="fa-solid fa-plus"></i> Nuevo
+            </a>
+        </div>
+        <div class="control-center">
+            <form method="GET" class="search-form" id="search-form">
+                <input type="hidden" name="view" value="{{ view }}">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="search" value="{{ search }}" placeholder="Buscar contactos..." id="search-input">
+                </div>
+            </form>
+        </div>
+        <div class="control-right">
+            <div class="view-toggle">
+                <a href="?view=kanban{% if search %}&search={{ search }}{% endif %}"
+                   class="view-btn {% if view == 'kanban' %}active{% endif %}" title="Vista Kanban">
+                    <i class="fa-solid fa-grip"></i>
+                </a>
+                <a href="?view=list{% if search %}&search={{ search }}{% endif %}"
+                   class="view-btn {% if view == 'list' %}active{% endif %}" title="Vista Lista">
+                    <i class="fa-solid fa-list"></i>
+                </a>
+            </div>
+            <span class="record-count">{{ contacts|length }} contacto{{ 's' if contacts|length != 1 else '' }}</span>
+        </div>
+    </div>
+
+    {% if contacts %}
+        {% if view == 'kanban' %}
+        <!-- Kanban View -->
+        <div class="kanban-grid">
+            {% for contact in contacts %}
+            <a href="{{ url_for('contacts.detail', contact_id=contact.id) }}" class="kanban-card" id="contact-card-{{ contact.id }}">
+                <div class="kanban-card-header">
+                    <div class="contact-avatar" style="background-color: hsl({{ (contact.id * 67) % 360 }}, 45%, 55%);">
+                        {{ contact.initials }}
+                    </div>
+                    <div class="contact-main-info">
+                        <h3>{{ contact.name }}</h3>
+                        {% if contact.company %}
+                        <span class="company-name">{{ contact.company }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="kanban-card-body">
+                    {% if contact.job_title %}
+                    <div class="contact-field">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>{{ contact.job_title }}</span>
+                    </div>
+                    {% endif %}
+                    {% if contact.email %}
+                    <div class="contact-field">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>{{ contact.email }}</span>
+                    </div>
+                    {% endif %}
+                    {% if contact.phone %}
+                    <div class="contact-field">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>{{ contact.phone }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="kanban-card-footer">
+                    <span class="contact-type-badge {{ contact.contact_type }}">
+                        <i class="fa-solid fa-{{ 'building' if contact.contact_type == 'company' else 'user' }}"></i>
+                        {{ 'Empresa' if contact.contact_type == 'company' else 'Persona' }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- List View -->
+        <div class="list-view">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Empresa</th>
+                        <th>Cargo</th>
+                        <th>Ciudad</th>
+                        <th>Tipo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contact in contacts %}
+                    <tr class="clickable-row" onclick="window.location='{{ url_for('contacts.detail', contact_id=contact.id) }}'">
+                        <td>
+                            <div class="cell-with-avatar">
+                                <div class="avatar-mini" style="background-color: hsl({{ (contact.id * 67) % 360 }}, 45%, 55%);">
+                                    {{ contact.initials }}
+                                </div>
+                                <strong>{{ contact.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ contact.email or '-' }}</td>
+                        <td>{{ contact.phone or '-' }}</td>
+                        <td>{{ contact.company or '-' }}</td>
+                        <td>{{ contact.job_title or '-' }}</td>
+                        <td>{{ contact.city or '-' }}</td>
+                        <td>
+                            <span class="contact-type-badge {{ contact.contact_type }}">
+                                {{ 'Empresa' if contact.contact_type == 'company' else 'Persona' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fa-solid fa-address-book"></i>
+        </div>
+        <h2>No hay contactos</h2>
+        <p>{% if search %}No se encontraron contactos con "{{ search }}"{% else %}Crea tu primer contacto para empezar{% endif %}</p>
+        {% if not search %}
+        <a href="{{ url_for('contacts.create') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Crear contacto
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

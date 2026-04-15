@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Aplicaciones - Odoo{% endblock %}
+
+{% block navbar_items %}
+<span class="navbar-title">Aplicaciones</span>
+{% endblock %}
+
+{% block content %}
+<div class="apps-container">
+    <div class="apps-header">
+        <h1>Aplicaciones</h1>
+        <p>Selecciona una aplicación para empezar</p>
+    </div>
+    <div class="apps-grid">
+        <a href="{{ url_for('contacts.dashboard') }}" class="app-card" id="app-contacts">
+            <div class="app-icon" style="background: linear-gradient(135deg, #714B67, #9B6A8F);">
+                <i class="fa-solid fa-address-book"></i>
+            </div>
+            <div class="app-info">
+                <h3>Contactos</h3>
+                <p>Gestiona tus contactos</p>
+            </div>
+            <span class="app-badge">Instalada</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

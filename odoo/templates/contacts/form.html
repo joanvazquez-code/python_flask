@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if editing else 'Nuevo' }} Contacto - Odoo{% endblock %}
+
+{% block navbar_items %}
+<a href="{{ url_for('contacts.dashboard') }}" class="navbar-link">
+    <i class="fa-solid fa-address-book"></i> Contactos
+</a>
+<span class="navbar-separator">/</span>
+<span class="navbar-current">{{ 'Editar' if editing else 'Nuevo' }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-page">
+        <div class="form-header">
+            <div class="form-header-left">
+                <a href="{{ url_for('contacts.dashboard') }}" class="btn btn-outline">
+                    <i class="fa-solid fa-arrow-left"></i> Volver
+                </a>
+                <h2>{{ 'Editar Contacto' if editing else 'Nuevo Contacto' }}</h2>
+            </div>
+        </div>
+
+        <form method="POST" class="odoo-form" id="contact-form">
+            <div class="form-top-section">
+                <div class="avatar-upload">
+                    <div class="form-avatar" id="form-avatar"
+                         style="background-color: hsl({{ ((contact.id if contact and contact.id else 42) * 67) % 360 }}, 45%, 55%);">
+                        {% if contact and contact.name %}
+                            {{ contact.initials }}
+                        {% else %}
+                            <i class="fa-solid fa-user"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="form-top-fields">
+                    <div class="form-group form-group-name">
+                        <input type="text" name="name" id="name" placeholder="Nombre del contacto"
+                               value="{{ contact.name if contact and contact.name else '' }}"
+                               class="input-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company">Empresa</label>
+                            <input type="text" name="company" id="company"
+                                   value="{{ contact.company if contact and contact.company else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="contact_type">Tipo</label>
+                            <select name="contact_type" id="contact_type">
+                                <option value="person" {% if not contact or contact.contact_type == 'person' %}selected{% endif %}>Persona</option>
+                                <option value="company" {% if contact and contact.contact_type == 'company' %}selected{% endif %}>Empresa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-tabs">
+                <button type="button" class="form-tab active" data-tab="general">
+                    <i class="fa-solid fa-circle-info"></i> General
+                </button>
+                <button type="button" class="form-tab" data-tab="address">
+                    <i class="fa-solid fa-location-dot"></i> Dirección
+                </button>
+                <button type="button" class="form-tab" data-tab="notes">
+                    <i class="fa-solid fa-note-sticky"></i> Notas
+                </button>
+            </div>
+
+            <!-- General Tab -->
+            <div class="form-tab-content active" id="tab-general">
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="job_title">Cargo</label>
+                            <input type="text" name="job_title" id="job_title"
+                                   value="{{ contact.job_title if contact and contact.job_title else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="website">Sitio Web</label>
+                            <input type="url" name="website" id="website" placeholder="https://"
+                                   value="{{ contact.website if contact and contact.website else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" name="email" id="email"
+                                   value="{{ contact.email if contact and contact.email else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Teléfono</label>
+                            <input type="tel" name="phone" id="phone"
+                                   value="{{ contact.phone if contact and contact.phone else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mobile">Móvil</label>
+                            <input type="tel" name="mobile" id="mobile"
+                                   value="{{ contact.mobile if contact and contact.mobile else '' }}">
+                        </div>
+                        <div class="form-group"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Tab -->
+            <div class="form-tab-content" id="tab-address">
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="street">Calle</label>
+                            <input type="text" name="street" id="street"
+                                   value="{{ contact.street if contact and contact.street else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">Ciudad</label>
+                            <input type="text" name="city" id="city"
+                                   value="{{ contact.city if contact and contact.city else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="state">Provincia / Estado</label>
+                            <input type="text" name="state" id="state"
+                                   value="{{ contact.state if contact and contact.state else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="zip_code">Código Postal</label>
+                            <input type="text" name="zip_code" id="zip_code"
+                                   value="{{ contact.zip_code if contact and contact.zip_code else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="country">País</label>
+                            <input type="text" name="country" id="country"
+                                   value="{{ contact.country if contact and contact.country else '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Tab -->
+            <div class="form-tab-content" id="tab-notes">
+                <div class="form-section">
+                    <div class="form-group full-width">
+                        <label for="notes">Notas internas</label>
+                        <textarea name="notes" id="notes" rows="6">{{ contact.notes if contact and contact.notes else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-save-contact">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    {{ 'Guardar Cambios' if editing else 'Crear Contacto' }}
+                </button>
+                <a href="{{ url_for('contacts.dashboard') }}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Tab switching
+    document.querySelectorAll('.form-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.form-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form-tab-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Update avatar initials on name change
+    const nameInput = document.getElementById('name');
+    const avatar = document.getElementById('form-avatar');
+    nameInput.addEventListener('input', () => {
+        const parts = nameInput.value.trim().split(/\s+/);
+        if (parts.length >= 2 && parts[0]) {
+            avatar.textContent = (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+        } else if (parts[0]) {
+            avatar.textContent = parts[0][0].toUpperCase();
+        } else {
+            avatar.innerHTML = '<i class="fa-solid fa-user"></i>';
+        }
+    });
+</script>
+{% endblock %}
